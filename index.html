@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diálogo estilo Undertale</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+body {
+    margin: 0;
+    background: black;
+    color: white;
+    font-family: 'Press Start 2P', cursive;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+.dialog-container {
+    width: 900px;
+    max-width: 90%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.character-image {
+    width: 220px;
+    height: 220px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    display: none;
+}
+
+.dialog-box {
+    width: 100%;
+    min-height: 180px;
+    border: 4px solid white;
+    padding: 25px;
+    box-sizing: border-box;
+    font-size: 18px;
+    line-height: 1.8;
+}
+
+#text {
+    white-space: pre-wrap;
+}
+</style>
+</head>
+<body>
+
+<div class="dialog-container" id="dialogContainer">
+    <img id="characterImage" class="character-image" src="" alt="">
+    <div class="dialog-box">
+        <div id="text"></div>
+    </div>
+</div>
+
+<script>
+const falas = [
+    {
+        imagem: "img/COLE1.png",
+        texto: "Hmm... Como se usa isso?"
+    },
+    {
+        imagem: "img/COLE3.png",
+        texto: "Esses canais de comunicação... hmpf...!"
+    },
+    {
+        imagem: "img/COLE1.png",
+        texto: "Bem, cof cof!"
+    },
+    {
+        imagem: "img/COLE1.png",
+        texto: "Você provavelmente já..."
+    },
+    {
+        imagem: "img/COLE1.png",
+        texto: "..."
+    },
+    {
+        imagem: "img/COLE2.png",
+        texto: "VOCÊ NÃO SABE QUEM EU SOU??"
+    },
+    {
+        imagem: "img/COLE3.png",
+        texto: "Hmpf... Bem..."
+    },
+    {
+        imagem: "img/COLE1.png",
+        texto: "Eu me chamo Gunther, eu coleciono criaturas!"
+    },
+    {
+        imagem: "img/COLE1.png",
+        texto: "Eu acionei esse aviso no canal de comunicação continental..."
+    },
+    {
+        imagem: "img/COLE1.png",
+        texto: "...Pois preciso de ajuda para completar um objetivo!"
+    },
+    {
+        imagem: "img/COLE3.png",
+        texto: "Uma ajudinha... Digamos assim!"
+    },
+    {
+        imagem: "img/COLE1.png",
+        texto: "Estou atrás de quatro criaturas raras que nunca foram vistas antes!"
+    },
+    {
+        imagem: "img/COLE1.png",
+        texto: "Elas não constam em minha coleção, e isso..."
+    },
+    {
+        imagem: "img/COLE3.png",
+        texto: "ISSO É UM PROBLEMA!"
+    },
+    {
+        imagem: "img/COLE2.png",
+        texto: "UMA QUESTÃO PESSOAL!"
+    },
+    {
+        imagem: "img/COLE1.png",
+        texto: "Bem... Cof cof...!"
+    },
+    {
+        imagem: "img/CAPTURAS.png",
+        texto: "Essas são as criaturas que estou procurando, curiosas, não é?"
+    },
+    {
+        imagem: "img/CAPTURAS.png",
+        texto: "Elas parecem ter surgido recentemente pelo continente, por isso estão em pouco número!"
+    },
+    {
+        imagem: "img/COLE1.png",
+        texto: "O primeiro grupo que me trouxer essas quatro criaturas AO MESMO TEMPO..."
+    },
+    {
+        imagem: "img/COLE1.png",
+        texto: "... Será muito bem recompensado!"
+    },
+    {
+        imagem: "img/COLE3.png",
+        texto: "Com dinheiro e alguns escaravelhos, é claro!"
+    },
+    {
+        imagem: "img/COLE2.png",
+        texto: "NÃO DEMOREM!"
+    },
+    {
+        imagem: "img/COLE1.png",
+        texto: "Agora com licença!"
+    },
+    {
+        imagem: "img/COLE3.png",
+        texto: "Hora de comer um queijinho! Hehe!"
+    },
+    {
+        imagem: "img/nada.png",
+        texto: "CLIQUE PARA RECOMEÇAR O DIÁLOGO"
+    }
+];
+
+let falaAtual = 0;
+let letraAtual = 0;
+let escrevendo = false;
+let intervalo;
+let iniciou = false;
+
+const imagemEl = document.getElementById("characterImage");
+const textoEl = document.getElementById("text");
+
+textoEl.textContent = "CLIQUE PARA COMEÇAR";
+
+function mostrarFala() {
+    clearInterval(intervalo);
+
+    const fala = falas[falaAtual];
+    imagemEl.src = fala.imagem;
+imagemEl.style.display = "block";
+    textoEl.textContent = "";
+    letraAtual = 0;
+    escrevendo = true;
+
+    intervalo = setInterval(() => {
+        const letra = fala.texto[letraAtual];
+        textoEl.textContent += letra;
+
+        // toca som só em letras normais
+        if (
+            letra !== " " &&
+            letra !== "." &&
+            letra !== "," &&
+            letra !== "!" &&
+            letra !== "?" &&
+            letra !== "*"
+        ) {
+            tocarSomLetra();
+        }
+
+        letraAtual++;
+
+        if (letraAtual >= fala.texto.length) {
+            clearInterval(intervalo);
+            escrevendo = false;
+        }
+    }, 35);
+}
+
+document.body.addEventListener("click", () => {
+    // primeiro clique inicia tudo
+    if (!iniciou) {
+        iniciou = true;
+        mostrarFala();
+        return;
+    }
+
+    const fala = falas[falaAtual];
+
+    if (escrevendo) {
+        clearInterval(intervalo);
+        textoEl.textContent = fala.texto;
+        escrevendo = false;
+        return;
+    }
+
+    falaAtual++;
+
+    if (falaAtual >= falas.length) {
+        falaAtual = 0;
+    }
+
+    mostrarFala();
+});
+
+const somLetra = new Audio("audio/beep.mp3");
+somLetra.volume = 0.2;
+
+function tocarSomLetra() {
+    const som = new Audio("audio/beep.mp3");
+    som.volume = 0.5;
+    som.play();
+}
+</script>
+
+</body>
+</html>
